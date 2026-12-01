@@ -60,7 +60,7 @@ export default {
       headers,
       body: JSON.stringify({ topic: env.NTFY_TOPIC, title: `Time request from ${f.name}`, message, tags: ['calendar'], click: link }),
     });
-    if (!res.ok) return reply(502, { error: 'notification service error' });
+    if (!res.ok) { console.log('ntfy error', res.status, (await res.text()).slice(0, 300)); return reply(502, { error: 'notification service error', status: res.status }); }
     return reply(200, { ok: true });
   },
 };
