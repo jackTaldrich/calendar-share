@@ -1,0 +1,33 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background: #f6f5f2; display: flex; align-items: center; gap: 72px; padding: 0 88px; box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif; color: #1d1d1f;
+  }
+  .text { flex: 1; }
+  h1 { font-size: 76px; line-height: 1.02; letter-spacing: -0.03em; margin: 0 0 22px; font-weight: 700; }
+  p { font-size: 30px; color: #6e6e73; margin: 0; line-height: 1.35; }
+  .legend { display: flex; gap: 28px; margin-top: 38px; font-size: 24px; color: #6e6e73; }
+  .legend span { display: flex; align-items: center; gap: 10px; }
+  .legend i { width: 22px; height: 22px; border-radius: 6px; display: inline-block; }
+  .card { width: 420px; height: 420px; background: #fff; border-radius: 28px; box-shadow: 0 2px 4px rgba(0,0,0,.05), 0 18px 48px rgba(0,0,0,.08); padding: 28px; box-sizing: border-box; display: flex; gap: 10px; }
+  .col { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .col div { border-radius: 8px; }
+  .g { background: #def3e6; } .r { background: #e5534b; }
+</style></head>
+<body>
+  <div class="text">
+    <h1>Jack’s<br>Availability</h1>
+    <p>See when I’m free and request a time.</p>
+    <div class="legend"><span><i class="g" style="background:#def3e6"></i>Available</span><span><i style="background:#e5534b"></i>Busy</span></div>
+  </div>
+  <div class="card">
+    <div class="col"><div class="g" style="flex:1"></div><div class="r" style="flex:5"></div><div class="g" style="flex:4"></div><div class="r" style="flex:1"></div></div>
+    <div class="col"><div class="g" style="flex:1"></div><div class="r" style="flex:1"></div><div class="g" style="flex:2"></div><div class="r" style="flex:4"></div><div class="g" style="flex:3"></div></div>
+    <div class="col"><div class="g" style="flex:1"></div><div class="r" style="flex:4"></div><div class="g" style="flex:2"></div><div class="r" style="flex:1"></div><div class="g" style="flex:2"></div><div class="r" style="flex:1"></div></div>
+    <div class="col"><div class="g" style="flex:1"></div><div class="r" style="flex:1"></div><div class="g" style="flex:7"></div><div class="r" style="flex:2"></div></div>
+    <div class="col"><div class="g" style="flex:1"></div><div class="r" style="flex:4"></div><div class="g" style="flex:6"></div></div>
+  </div>
+</body></html>

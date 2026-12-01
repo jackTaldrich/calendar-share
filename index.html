@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Bump ?v= on the script/style links whenever js/ or css/ changes, so cached pages never mix old and new files. -->
+  <meta charset="utf-8">
+  <!-- Security policy: only this site's own scripts, the pinned text reader (jsdelivr, upload page only) and the request relay. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://*.workers.dev; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jack's Availability</title>
+  <meta name="description" content="When Jack is free and busy this week.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+  <!-- Link previews (iMessage, Slack, etc.). Image URLs must be absolute. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jack’s Availability">
+  <meta property="og:title" content="Jack’s Availability">
+  <meta property="og:description" content="See when Jack is free and request a time.">
+  <meta property="og:image" content="https://jacktaldrich.github.io/calendar-share/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jack’s Availability: a weekly grid of free and busy times">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://jacktaldrich.github.io/calendar-share/og-image.png">
+  <link rel="stylesheet" href="css/style.css?v=2.0">
+  <script src="js/boot.js?v=2.0"></script>
+</head>
+<body>
+  <!-- Viewer: shown when the URL has #<code> -->
+  <main class="wrap" id="viewer">
+    <div class="topbar">
+      <div>
+        <h1>Jack’s Availability</h1>
+        <div class="weeknav">
+          <button type="button" class="navbtn hidden" id="prevWeek" aria-label="Previous week">‹</button>
+          <div class="sub" id="sub"></div>
+          <button type="button" class="navbtn hidden" id="nextWeek" aria-label="Next week">›</button>
+        </div>
+      </div>
+      <div class="controls" id="controls">
+        <div class="legend">
+          <span><i style="background:var(--free-soft)"></i>Available</span>
+          <span><i style="background:var(--busy)"></i>Busy</span>
+        </div>
+        <label class="tz">Time zone<select id="tz"></select></label>
+      </div>
+    </div>
+    <div class="card" id="card"><div class="cal" id="cal"></div></div>
+    <div class="foot"><span id="tzNote"></span><span>Drag across green slots to request a time.</span></div>
+  </main>
+
+  <!-- Maker: shown at the bare URL -->
+  <main class="wrap" id="maker">
+    <div class="topbar">
+      <div>
+        <h1>Make a link</h1>
+        <div class="sub">Screenshot your Apple Calendar week view, then drop it here.</div>
+      </div>
+    </div>
+    <div class="drop" id="drop" tabindex="0">
+      <div class="big">Drop a screenshot, paste it (⌘V), or click to choose one</div>
+      <div class="hint">Tip: ⌘⇧⌃4 copies a screenshot to the clipboard, then press ⌘V here. Add several screenshots to share several weeks.</div>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="weekendToggle"> Include weekend</label>
+      <label><input type="checkbox" id="reviewToggle"> Review before opening</label>
+      <label><input type="checkbox" id="tzToggle"> I’m in a different time zone</label>
+    </div>
+    <div class="row hidden" id="tzRow">
+      <label>Screenshot’s time zone <select id="tzSelect"></select></label>
+      <span class="meta" id="tzNote"></span>
+    </div>
+    <div class="weeks hidden" id="weeksBox">
+      <div class="weeklist" id="weekList"></div>
+      <div class="row"><button type="button" class="ghost" id="addWeek">+ Add another week</button></div>
+    </div>
+    <div class="status" id="status"></div>
+    <div id="warns"></div>
+    <div class="link hidden" id="linkRow">
+      <input id="link" readonly>
+      <button id="copyBtn" class="ghost">Copy</button>
+      <button id="openBtn">Done — copy &amp; open</button>
+    </div>
+    <div class="review hidden" id="review">
+      <div class="row">
+        <label>Time alignment <select id="align"></select></label>
+        <label>Week of (Sunday) <input type="date" id="week"></label>
+      </div>
+      <div class="row hidden" id="confirmRow">
+        <button id="confirmBtn">Times look right</button>
+        <span class="meta">If not, fix “Time alignment” above first.</span>
+      </div>
+      <div class="editor">
+        <div class="edhead">
+          <div><b>Adjust availability</b><div class="meta">Drag to block off time (or drag from a red slot to free it up). Click a day to block or free the whole day.</div></div>
+          <button type="button" class="ghost" id="edReset">Reset edits</button>
+        </div>
+        <div class="edgrid" id="edGrid"></div>
+      </div>
+      <div class="meta" id="meta"></div>
+      <div class="row"><button class="ghost" id="resetCache">Reset saved classes</button></div>
+      <div class="row"><canvas id="dbg"></canvas></div>
+    </div>
+  </main>
+
+  <dialog id="cacheDlg">
+    <h2>Your classes look different</h2>
+    <p class="meta">The red events in this screenshot don’t match your saved classes. New semester?</p>
+    <div><h3>New</h3><ul id="dlgAdded"></ul></div>
+    <div><h3>Not on the calendar anymore</h3><ul id="dlgRemoved"></ul></div>
+    <p class="meta">Choose <b>Yes</b> to update your saved classes (any you can’t see in this screenshot are kept). Choose <b>No</b> for one-off changes like a cancelled class or an exam.</p>
+    <div class="row dlg-actions">
+      <button class="ghost" id="dlgNo">No</button>
+      <button id="dlgYes">Yes, update</button>
+    </div>
+  </dialog>
+
+  <dialog id="passDlg">
+    <h2>Unlock your saved classes</h2>
+    <p class="meta">Your class schedule is stored encrypted on the public site. Enter the passphrase once and this browser will remember it.</p>
+    <form id="passForm">
+      <label class="field"><span>Passphrase</span><input id="passInput" type="password" autocomplete="current-password" required></label>
+      <div class="reqstatus" id="passStatus"></div>
+      <div class="row dlg-actions">
+        <button type="button" class="ghost" id="passSkip">Skip</button>
+        <button type="submit">Unlock</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="reqDlg">
+    <h2>Request a meeting</h2>
+    <div class="reqwhen" id="reqWhen"></div>
+    <form id="reqForm">
+      <label class="field"><span>Name</span><input id="reqName" autocomplete="name" required maxlength="120"></label>
+      <label class="field"><span>Phone or email <em>optional</em></span><input id="reqContact" autocomplete="email" inputmode="email" maxlength="120"></label>
+      <label class="field"><span>What’s it about? <em>optional</em></span><input id="reqNote" maxlength="300"></label>
+      <div class="reqstatus" id="reqStatus"></div>
+      <div class="row dlg-actions">
+        <button type="button" class="ghost" id="reqCancel">Cancel</button>
+        <button id="reqSend" type="submit">Send request</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="tip" id="tip"></div>
+  <script src="js/config.js?v=2.0"></script>
+  <script src="js/fingerprint.enc.js?v=2.0"></script>
+  <script src="js/codec.js?v=2.0"></script>
+  <script src="js/parse.js?v=2.0"></script>
+  <script src="js/viewer.js?v=2.0"></script>
+  <script src="js/encoder.js?v=2.0"></script>
+</body>
+</html>

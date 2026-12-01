@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "calendar-share-relay",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-15",
+  "workers_dev": true,
+  "vars": {
+    // The only site allowed to send requests through this relay.
+    "SITE_ORIGIN": "https://jacktaldrich.github.io",
+    "SITE_PATH": "/calendar-share/"
+  },
+  // 10 requests per minute per visitor.
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+}

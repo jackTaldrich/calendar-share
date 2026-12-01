@@ -1,0 +1,5 @@
+tests/out/
+.DS_Store
+# Private, never published: real calendar screenshots, saved classes, notes
+reference/
+private/
