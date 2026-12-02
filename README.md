@@ -21,7 +21,7 @@ The calendar shows the shared window: weekdays, 8 AM–5 PM Mountain Time (weeke
 - Time zones can be changed from a dropdown. US zones are listed first.
 - Past time is greyed out.
 - Arrow buttons switch between weeks.
-- Visitors can drag across open slots to send a meeting request. It goes through a Cloudflare Worker (`worker/`) and arrives as a push notification through [ntfy](https://ntfy.sh). The ntfy topic is a Worker secret, so visitors' details are never sent anywhere public.
+- Visitors can drag across open slots to send a meeting request. It goes through a Cloudflare Worker (`worker/`) and arrives as a Telegram message from your own bot. The bot token is a Worker secret, so visitors' details are never sent anywhere public.
 
 ### How availability is decided
 - **Busy:** any colored event except green, including any non-green event on top of a green one.
@@ -44,7 +44,7 @@ The calendar shows the shared window: weekdays, 8 AM–5 PM Mountain Time (weeke
 | `js/fingerprint.enc.js` | Encrypted saved-class list |
 | `js/boot.js` | Picks the page mode; blocks framing by other sites |
 | `css/style.css` | Styles, light and dark themes |
-| `worker/` | Cloudflare Worker that relays meeting requests to ntfy |
+| `worker/` | Cloudflare Worker that relays meeting requests to Telegram |
 | `tools/` | `encrypt-fingerprint.mjs`, which re-encrypts the saved-class list |
 | `tests/` | Parser and codec tests (`node tests/run.js`) |
 
@@ -61,16 +61,18 @@ The calendar shows the shared window: weekdays, 8 AM–5 PM Mountain Time (weeke
 ### Request relay
 The relay is a free Cloudflare Worker in `worker/`. It accepts requests only from the site's own address, limits each visitor to 10 requests a minute, and only lets notifications link back to the site.
 
-1. Install the ntfy app on your phone and subscribe to a long, random topic name. Keep the name private.
-2. Deploy the Worker:
+1. In Telegram, message [@BotFather](https://t.me/BotFather), send `/newbot` and follow the prompts. Copy the bot token it gives you and keep it private.
+2. Send your new bot any message, then open `https://api.telegram.org/bot<token>/getUpdates` in a browser and copy the number at `"chat":{"id":...}`. That's your chat id.
+3. Deploy the Worker:
    ```sh
    cd worker
    npx wrangler login
    npx wrangler deploy
-   npx wrangler secret put NTFY_TOPIC     # paste the topic name when asked
+   npx wrangler secret put TELEGRAM_BOT_TOKEN   # paste the bot token
+   npx wrangler secret put TELEGRAM_CHAT_ID     # paste the chat id
    ```
    If your site isn't at `jacktaldrich.github.io/calendar-share/`, change `SITE_ORIGIN` and `SITE_PATH` in `worker/wrangler.jsonc` first.
-3. Put the Worker's address plus `/request` in `relayUrl` in `js/config.js`, for example `https://calendar-share-relay.<account>.workers.dev/request`.
+4. Put the Worker's address plus `/request` in `relayUrl` in `js/config.js`, for example `https://calendar-share-relay.<account>.workers.dev/request`.
 
 ### Saved classes
 The upload page reads `js/fingerprint.enc.js` and asks for the passphrase once per browser. To change the starting list, edit `reference/fingerprint.json`, then run `node tools/encrypt-fingerprint.mjs` and enter a passphrase of at least 12 characters.

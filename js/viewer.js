@@ -457,7 +457,8 @@
       const res = await fetch(cfg.relayUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, contact, note, when, theirs, link: location.href }),
+        body: JSON.stringify({ name, contact, note, when, theirs, start: selection.t0, end: selection.t1 }),
+        signal: AbortSignal.timeout(20000),
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       sentFor = key;
